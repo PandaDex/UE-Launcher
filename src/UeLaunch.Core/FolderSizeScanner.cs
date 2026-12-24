@@ -185,6 +185,7 @@ public static partial class FolderSizeScanner
 
         protected override bool ShouldIncludeEntry(ref FileSystemEntry entry)
         {
+            ct.ThrowIfCancellationRequested(); // only reads a flag, so it is cheap enough for every entry
             if (entry.IsDirectory)
             {
                 if ((entry.Attributes & FileAttributes.ReparsePoint) == 0) children.Add(entry.ToFullPath());
@@ -193,11 +194,7 @@ public static partial class FolderSizeScanner
             var length = entry.Length;
             Bytes += length;
             _unreportedBytes += length;
-            if (++_unreportedFiles == ReportEvery)
-            {
-                Report();
-                ct.ThrowIfCancellationRequested();
-            }
+            if (++_unreportedFiles == ReportEvery) Report();
             return false;
         }
 

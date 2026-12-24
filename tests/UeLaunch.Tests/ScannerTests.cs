@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using UeLaunch.Core;
 
 namespace UeLaunch.Tests;
@@ -45,12 +44,14 @@ public class ScannerTests
         if (!Directory.Exists(root)) return;
         using var cancel = new CancellationTokenSource();
         var progress = new ScanProgress();
-        var scan = FolderSizeScanner.ScanAsync(root, progress, ct: cancel.Token);
+        const int workers = 4;
+        var scan = FolderSizeScanner.ScanAsync(root, progress, workers: workers, ct: cancel.Token);
         while (progress.Files == 0) await Task.Delay(1);
-        var watch = Stopwatch.StartNew();
         cancel.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scan);
-        Assert.True(watch.ElapsedMilliseconds < 1000, $"took {watch.ElapsedMilliseconds} ms");
+        var counted = progress.Files;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scan.WaitAsync(TimeSpan.FromSeconds(30)));
+        // Counts work instead of time, which depends on the machine. Each worker may still report the files it had already read.
+        Assert.InRange(progress.Files - counted, 0, workers * 512);
     }
 
     [Fact]
