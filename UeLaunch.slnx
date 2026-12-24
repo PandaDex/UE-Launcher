@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UeLaunch.App/UeLaunch.App.csproj" />
+    <Project Path="src/UeLaunch.Core/UeLaunch.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UeLaunch.Tests/UeLaunch.Tests.csproj" />
+    <Project Path="tests/UeLaunch.UiTests/UeLaunch.UiTests.csproj" />
+  </Folder>
+</Solution>

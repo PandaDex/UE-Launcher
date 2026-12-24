@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>UeLaunch</AssemblyName>
+    <RootNamespace>UeLaunch.App</RootNamespace>
+    <AssemblyTitle>UE Launcher</AssemblyTitle>
+    <Product>UE Launcher</Product>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/app.ico" />
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <ProjectReference Include="../UeLaunch.Core/UeLaunch.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Writes the current commit into the app for Settings > About. Without Git or a repository it is simply left out. -->
+  <Target Name="AddGitCommit" BeforeTargets="GetAssemblyAttributes;CoreGenerateAssemblyInfo">
+    <Exec Command="git rev-parse --short=10 HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitCommit" />
+      <Output TaskParameter="ExitCode" PropertyName="GitExitCode" />
+    </Exec>
+    <Exec Command="git status --porcelain" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" Condition="'$(GitExitCode)' == '0'" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitChanges" />
+    </Exec>
+    <ItemGroup Condition="'$(GitExitCode)' == '0'">
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>GitCommit</_Parameter1><_Parameter2>$(GitCommit)</_Parameter2></AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(GitChanges)' != ''"><_Parameter1>GitModified</_Parameter1><_Parameter2>true</_Parameter2></AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+</Project>

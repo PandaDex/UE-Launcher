@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UeLaunch.App.Controls"
+             xmlns:vm="using:UeLaunch.App.ViewModels"
+             x:Class="UeLaunch.App.Views.ProjectsView"
+             x:DataType="vm:ProjectsViewModel"
+             DragDrop.AllowDrop="True">
+  <UserControl.Resources>
+    <MenuFlyout x:Key="ProjectMenu" x:DataType="vm:ProjectItemViewModel">
+      <MenuItem Header="Launch" Command="{Binding LaunchCommand}" />
+      <MenuItem Header="Details" Command="{Binding OpenCommand}" />
+      <MenuItem Header="Open folder" Command="{Binding ShowFolderCommand}" />
+      <MenuItem Header="Measure size again" Command="{Binding MeasureCommand}" />
+      <Separator />
+      <MenuItem Header="{Binding FavoriteLabel}" Command="{Binding ToggleFavoriteCommand}" />
+      <MenuItem Header="{Binding HiddenLabel}" Command="{Binding ToggleHiddenCommand}" />
+    </MenuFlyout>
+  </UserControl.Resources>
+
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="24,18,24,12" Spacing="14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Classes="icon" Command="{Binding Shell.RefreshCommand}" ToolTip.Tip="Refresh (F5)" AutomationProperties.Name="Refresh"><c:Icon Data="{StaticResource Icon.RefreshCw}" /></Button>
+          <Button Content="Add folder" Click="OnAddFolder" ToolTip.Tip="Find every project inside a folder" />
+          <Button Classes="primary" Content="Add project" Click="OnAddProject" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Classes="title" Text="Projects" />
+          <TextBlock Classes="muted" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,3,0,0" />
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding EngineFilters}" SelectedItem="{Binding EngineFilter}" MinWidth="120" AutomationProperties.Name="Filter by engine" />
+          <ComboBox ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" MinWidth="124" AutomationProperties.Name="Sort by">
+            <ComboBox.SelectionBoxItemTemplate>
+              <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding StringFormat='Sort: {0}'}" /></DataTemplate>
+            </ComboBox.SelectionBoxItemTemplate>
+          </ComboBox>
+          <ToggleButton IsChecked="{Binding IsList}" Padding="8" MinHeight="32" ToolTip.Tip="Show as a list" AutomationProperties.Name="Show as a list"><c:Icon Data="{StaticResource Icon.List}" /></ToggleButton>
+        </StackPanel>
+        <ListBox DockPanel.Dock="Left" Classes="tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,0,12,0">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+        <TextBox Text="{Binding Search}" PlaceholderText="Search by name or path" MaxWidth="320" MinWidth="80" HorizontalAlignment="Stretch" Margin="0,0,12,0" />
+      </DockPanel>
+    </StackPanel>
+
+    <Panel x:Name="Body">
+      <StackPanel IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380">
+        <c:Icon Data="{StaticResource Icon.FolderOpen}" Size="36" TextElement.Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+        <TextBlock Classes="wrap muted" TextAlignment="Center" Text="{Binding EmptyText}" />
+      </StackPanel>
+
+      <ScrollViewer IsVisible="{Binding !IsList}">
+        <ItemsControl ItemsSource="{Binding Rows}" Margin="24,0,24,16">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ProjectRow">
+              <ItemsControl ItemsSource="{Binding Items}" Margin="-6,0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding $parent[ItemsControl].((vm:ProjectRow)DataContext).Columns}" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:ProjectItemViewModel">
+                    <Button Classes="card" Margin="6" Command="{Binding OpenCommand}" ContextFlyout="{StaticResource ProjectMenu}" AutomationProperties.Name="{Binding Name}">
+                      <StackPanel>
+                        <Border Height="132" CornerRadius="5,5,0,0" ClipToBounds="True" Background="{DynamicResource RaisedBrush}"><Panel>
+                          <c:Icon Data="{StaticResource Icon.Box}" Size="32" TextElement.Foreground="{DynamicResource LineBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <c:Thumbnail Path="{Binding Info.Thumbnail}" />
+                          <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="7,3" CornerRadius="4" Background="#D9101010" ToolTip.Tip="{Binding EngineTip}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                              <c:Icon Data="{StaticResource Icon.TriangleAlert}" Size="12" IsVisible="{Binding EngineMissing}" TextElement.Foreground="#E0B050" />
+                              <TextBlock Classes="small" Foreground="#F0F0F0" Text="{Binding EngineLabel}" />
+                            </StackPanel>
+                          </Border>
+                          <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="5" CornerRadius="4" Background="#D9101010" IsVisible="{Binding IsFavorite}">
+                            <c:Icon Data="{StaticResource Icon.Star}" Size="12" TextElement.Foreground="#E0B050" />
+                          </Border>
+                        </Panel></Border>
+                        <StackPanel Margin="12,10,12,12" Spacing="8">
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="primary icon" Command="{Binding LaunchCommand}" ToolTip.Tip="Launch" AutomationProperties.Name="Launch" VerticalAlignment="Center"><c:Icon Data="{StaticResource Icon.Play}" /></Button>
+                            <StackPanel Spacing="3" Margin="0,0,8,0">
+                              <TextBlock Classes="cut" FontSize="14" FontWeight="SemiBold" Text="{Binding Name}" />
+                              <TextBlock Classes="small muted cut" Text="{Binding OpenedText}" />
+                            </StackPanel>
+                          </DockPanel>
+                          <c:SizeBar Height="16" BarHeight="4" Margin="0,-6" Snapshot="{Binding Size}" Track="{DynamicResource LineBrush}" />
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="small" Text="{Binding SizeText}" />
+                            <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding Info.Branch, Converter={x:Static ObjectConverters.IsNotNull}}">
+                              <c:Icon Data="{StaticResource Icon.GitBranch}" Size="12" TextElement.Foreground="{DynamicResource MutedBrush}" />
+                              <TextBlock Classes="small muted cut" MaxWidth="130" Text="{Binding Info.Branch}" />
+                            </StackPanel>
+                          </DockPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <ScrollViewer IsVisible="{Binding IsList}">
+        <ItemsControl ItemsSource="{Binding ListItems}" Margin="24,0,24,16">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ProjectItemViewModel">
+              <Button Classes="card" Margin="0,0,0,6" Command="{Binding OpenCommand}" ContextFlyout="{StaticResource ProjectMenu}" AutomationProperties.Name="{Binding Name}">
+                <Grid ColumnDefinitions="80,*,110,130,150,Auto" ColumnSpacing="14" Height="52">
+                  <Border CornerRadius="5,0,0,5" ClipToBounds="True" Background="{DynamicResource RaisedBrush}"><c:Thumbnail Path="{Binding Info.Thumbnail}" /></Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="cut" FontWeight="SemiBold" Text="{Binding Name}" />
+                      <c:Icon Data="{StaticResource Icon.Star}" Size="12" IsVisible="{Binding IsFavorite}" TextElement.Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="small muted cut" Text="{Binding Info.Directory}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" ToolTip.Tip="{Binding EngineTip}">
+                    <c:Icon Data="{StaticResource Icon.TriangleAlert}" Size="12" IsVisible="{Binding EngineMissing}" TextElement.Foreground="{DynamicResource WarningBrush}" />
+                    <TextBlock Classes="small" Text="{Binding EngineLabel}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Classes="small muted" Text="{Binding OpenedText}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="4" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Classes="small" Text="{Binding SizeText}" HorizontalAlignment="Right" />
+                    <c:SizeBar Height="16" BarHeight="4" Margin="0,-6" Snapshot="{Binding Size}" Track="{DynamicResource LineBrush}" />
+                  </StackPanel>
+                  <Button Grid.Column="5" Classes="primary icon" Margin="0,0,10,0" Command="{Binding LaunchCommand}" ToolTip.Tip="Launch" AutomationProperties.Name="Launch" VerticalAlignment="Center"><c:Icon Data="{StaticResource Icon.Play}" /></Button>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

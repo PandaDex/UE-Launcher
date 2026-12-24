@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UeLaunch.App.Controls" xmlns:vm="using:UeLaunch.App.ViewModels" xmlns:core="using:UeLaunch.Core"
+             x:Class="UeLaunch.App.Views.EnginesView" x:DataType="vm:EnginesViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="24,18,24,14">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Classes="icon" Command="{Binding Shell.RefreshCommand}" ToolTip.Tip="Refresh (F5)" AutomationProperties.Name="Refresh"><c:Icon Data="{StaticResource Icon.RefreshCw}" /></Button>
+        <Button Classes="primary" Content="Add engine" Click="OnAddEngine" />
+      </StackPanel>
+      <TextBlock Classes="title" Text="Engines" VerticalAlignment="Center" />
+    </DockPanel>
+    <Panel>
+      <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="No engines found. Add the folder of an installed engine or a source build." IsVisible="{Binding IsEmpty}" />
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Items}" Margin="24,0,24,24">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:EngineItemViewModel">
+              <Border Classes="panel" Margin="0,0,0,10">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="24">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="section cut" FontSize="16" Text="{Binding Title}" IsVisible="{Binding !IsRenaming}" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRenaming}">
+                        <TextBox Width="240" Text="{Binding EditedName}" PlaceholderText="Nickname, empty for the default" KeyDown="OnRenameKey" />
+                        <Button Content="Save" Command="{Binding SaveNameCommand}" />
+                      </StackPanel>
+                      <TextBlock Classes="muted" Text="{Binding Kind}" />
+                      <TextBlock Classes="small muted cut" Text="{Binding Install.Root}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right" />
+                      <TextBlock Classes="small muted" Text="{Binding LaunchedText}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="primary" Command="{Binding LaunchCommand}" IsEnabled="{Binding CanLaunch}" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Data="{StaticResource Icon.Play}" /><TextBlock Text="Launch" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="-12,0,0,-4">
+                    <Button Classes="quiet" Content="Open folder" Command="{Binding ShowFolderCommand}" />
+                    <Button Classes="quiet" Content="Marketplace plugins" Command="{Binding TogglePluginsCommand}" />
+                    <Button Classes="quiet" Content="Rename" Command="{Binding RenameCommand}" />
+                    <Button Classes="quiet" Content="Measure size" Command="{Binding MeasureCommand}" />
+                    <Button Classes="quiet" Content="Remove from list" Command="{Binding RemoveCommand}" />
+                  </StackPanel>
+                  <StackPanel IsVisible="{Binding Plugins, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Classes="muted" Text="No marketplace plugins in this engine." IsVisible="{Binding !Plugins.Count, FallbackValue=False}" />
+                    <ItemsControl ItemsSource="{Binding Plugins}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="core:PluginInfo">
+                          <Border Classes="row">
+                            <StackPanel Spacing="3">
+                              <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding Title}" /><TextBlock Classes="muted" Text="{Binding Version}" /></StackPanel>
+                              <TextBlock Classes="small muted wrap" Text="{Binding Description}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

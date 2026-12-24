@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:UeLaunch.App.ViewModels" x:Class="UeLaunch.App.Views.TasksView" x:DataType="vm:TasksViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="24,18,24,14" Orientation="Horizontal" Spacing="12">
+      <TextBlock Classes="title" Text="Tasks" />
+      <TextBlock Classes="muted" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,3,0,0" />
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Items}" Margin="24,0,24,24">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:ProcessRow">
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,140,140,90,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="3">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Process.Name}" />
+                  <TextBlock Classes="small muted" Text="{Binding Started}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Process.Kind}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="cut" Text="{Binding Project}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding Memory}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <Button Grid.Column="4" Content="End" Command="{Binding $parent[ItemsControl].((vm:TasksViewModel)DataContext).EndCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

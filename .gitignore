@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+
+# Editors and per-user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Windows and macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs and leftovers
+*.log
+*.tmp
+tmp-icons/

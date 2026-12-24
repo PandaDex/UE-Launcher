@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UeLaunch.App.Controls" xmlns:s="using:UeLaunch.App.Services" xmlns:vm="using:UeLaunch.App.ViewModels"
+             x:Class="UeLaunch.App.Views.SettingsView" x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="24,18,24,32" Spacing="26" MaxWidth="720" HorizontalAlignment="Left">
+      <TextBlock Classes="title" Text="Settings" />
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="section" Text="Where to look for projects" />
+        <TextBlock Classes="muted wrap" Text="Projects you opened in the editor are found on their own. Add folders here to find others." />
+        <ItemsControl ItemsSource="{Binding ScanFolders}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="row">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Remove" Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveScanFolderCommand}" CommandParameter="{Binding}" />
+                  <TextBlock Classes="cut" Text="{Binding}" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="Add folder" Click="OnAddFolder" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Classes="section" Text="Measuring sizes" />
+        <CheckBox IsChecked="{Binding MeasureAutomatically}" Content="Measure new projects, and projects opened since the last time" />
+        <CheckBox IsChecked="{Binding GentleScanning}" Content="Go easy on the disk (slower, for when you are working in the editor)" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Classes="section" Text="Launching" />
+        <CheckBox IsChecked="{Binding CloseAfterLaunch}" Content="Close this app after launching a project or engine" />
+        <TextBlock Classes="muted wrap" Margin="0,6,0,0" Text="Launch profiles start a project with extra command line arguments. Use them from a project's page." />
+        <ItemsControl ItemsSource="{Binding Profiles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ProfileViewModel">
+              <Grid ColumnDefinitions="180,*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                <TextBox Text="{Binding Name}" PlaceholderText="Name" />
+                <TextBox Grid.Column="1" Text="{Binding Arguments}" PlaceholderText="Arguments" FontFamily="{StaticResource MonoFont}" />
+                <Button Grid.Column="2" Content="Remove" Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveProfileCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="Add profile" Command="{Binding AddProfileCommand}" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Classes="section" Text="Snapshots" />
+        <TextBlock Classes="muted wrap" Text="{Binding SnapshotFolderText}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Choose folder" Click="OnSnapshotFolder" />
+          <Button Classes="quiet" Content="Use default" Command="{Binding ResetSnapshotFolderCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="12">
+        <TextBlock Classes="section" Text="Appearance" />
+        <Grid ColumnDefinitions="110,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+          <TextBlock Text="Theme" VerticalAlignment="Center" />
+          <ListBox Grid.Column="1" Classes="choices" Margin="-6,0,0,0" ItemsSource="{Binding AllThemes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="Theme">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="s:Theme">
+                <StackPanel Spacing="6">
+                  <Border Width="96" Height="58" CornerRadius="4" ClipToBounds="True" Background="{Binding Window}" BorderBrush="{Binding Line}" BorderThickness="1">
+                    <DockPanel>
+                      <Border DockPanel.Dock="Left" Width="22" Background="{Binding Panel}"><Border Height="5" Margin="4,8,4,0" CornerRadius="2" VerticalAlignment="Top" Background="{Binding Accent}" /></Border>
+                      <StackPanel Margin="8,9" Spacing="5">
+                        <Border Height="4" Width="34" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Text}" />
+                        <Border Height="4" Width="48" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Muted}" />
+                        <Border Height="12" Width="26" HorizontalAlignment="Left" CornerRadius="3" Background="{Binding Accent}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                  <TextBlock Classes="small" Text="{Binding Name}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Grid.Row="1" Text="Accent" VerticalAlignment="Center" />
+          <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <ListBox Classes="choices" Margin="-6,0,0,0" ItemsSource="{Binding Accents}" SelectedItem="{Binding Accent}" AutomationProperties.Name="Accent">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="x:String"><Border Width="22" Height="22" CornerRadius="4" Background="{Binding}" /></DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Button Classes="quiet" Content="Use the theme's accent" Command="{Binding ResetAccentCommand}" IsVisible="{Binding HasOwnAccent}" />
+          </StackPanel>
+          <TextBlock Grid.Row="2" Text="Interface size" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding ScaleNames}" SelectedIndex="{Binding ScaleIndex}" MinWidth="160" AutomationProperties.Name="Interface size" />
+        </Grid>
+        <CheckBox IsChecked="{Binding UseGraphicsCard}" Content="Draw with the graphics card (uses about 85 MB more memory; applies after a restart)" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Classes="section" Text="About" />
+        <Grid ColumnDefinitions="110,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" Margin="0,4,0,6">
+          <TextBlock Classes="muted" Text="Version" />
+          <SelectableTextBlock Grid.Column="1" Text="{x:Static s:BuildInfo.Version}" />
+          <TextBlock Grid.Row="1" Classes="muted" Text="Platform" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static s:BuildInfo.Platform}" />
+          <TextBlock Grid.Row="2" Classes="muted" Text="Commit" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{x:Static s:BuildInfo.Commit}" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="primary" Content="{Binding Shell.Updates.InstallLabel}" Command="{Binding Shell.Updates.InstallCommand}" IsVisible="{Binding Shell.Updates.IsAvailable}" />
+          <Button Content="What's new" Command="{Binding Shell.Updates.ShowReleaseCommand}" IsVisible="{Binding Shell.Updates.IsAvailable}" />
+          <Button Content="Check for updates" Command="{Binding Shell.Updates.CheckCommand}" IsVisible="{Binding !Shell.Updates.IsAvailable}" />
+          <TextBlock Classes="muted" Text="{Binding Shell.Updates.Status}" VerticalAlignment="Center" />
+        </StackPanel>
+        <CheckBox IsChecked="{Binding CheckForUpdates}" Content="Check for updates on GitHub at startup" />
+        <TextBlock Classes="small muted wrap" Margin="0,6,0,0" Text="{x:Static s:BuildInfo.Disclaimer}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

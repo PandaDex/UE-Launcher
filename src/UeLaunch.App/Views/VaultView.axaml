@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UeLaunch.App.Controls" xmlns:vm="using:UeLaunch.App.ViewModels" xmlns:core="using:UeLaunch.Core"
+             x:Class="UeLaunch.App.Views.VaultView" x:DataType="vm:VaultViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="24,18,24,14" Spacing="14">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Choose folder" Click="OnChooseFolder" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Classes="title" Text="Fab vault" />
+          <TextBlock Classes="muted" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,3,0,0" />
+        </StackPanel>
+      </DockPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox Width="280" Text="{Binding Search}" PlaceholderText="Search by name or category" />
+        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" MinWidth="130" AutomationProperties.Name="Filter by type" />
+      </StackPanel>
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Items}" Margin="24,0,24,24">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="core:VaultItem">
+            <Border Classes="row">
+              <Grid ColumnDefinitions="72,*,110,130,Auto" ColumnSpacing="14">
+                <Border Height="44" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource RaisedBrush}"><Panel>
+                  <c:Icon Data="{StaticResource Icon.Package}" Size="20" TextElement.Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <c:Thumbnail Path="{Binding Thumbnail}" />
+                </Panel></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                  <TextBlock Classes="cut" FontWeight="SemiBold" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                  <TextBlock Classes="small muted cut" Text="{Binding Category}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Type}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Engines}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Content="Open folder" Command="{Binding $parent[ItemsControl].((vm:VaultViewModel)DataContext).ShowFolderCommand}" CommandParameter="{Binding}" />
+                  <Button Content="View on Fab" IsEnabled="{Binding Url, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding $parent[ItemsControl].((vm:VaultViewModel)DataContext).OpenFabCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

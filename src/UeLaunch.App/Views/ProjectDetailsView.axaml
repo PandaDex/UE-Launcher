@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:UeLaunch.App.Controls" xmlns:vm="using:UeLaunch.App.ViewModels" xmlns:core="using:UeLaunch.Core" xmlns:s="using:UeLaunch.App.Services"
+             x:Class="UeLaunch.App.Views.ProjectDetailsView" x:DataType="vm:ProjectDetailsViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="24,14,24,6" Spacing="12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="Open solution" Command="{Binding OpenSolutionCommand}" IsVisible="{Binding HasSolution}" />
+          <Button Content="Open folder" Command="{Binding Item.ShowFolderCommand}" />
+          <Button Content="Launch with">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <ItemsControl ItemsSource="{Binding Profiles}" MinWidth="220">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="core:LaunchProfile">
+                      <Button Classes="nav" Command="{Binding $parent[ItemsControl].((vm:ProjectDetailsViewModel)DataContext).LaunchWithCommand}" CommandParameter="{Binding}">
+                        <StackPanel Spacing="2"><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" /><TextBlock Classes="small muted cut" MaxWidth="280" Text="{Binding Arguments}" /></StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="primary" Command="{Binding Item.LaunchCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Data="{StaticResource Icon.Play}" /><TextBlock Text="Launch" VerticalAlignment="Center" /></StackPanel>
+          </Button>
+        </StackPanel>
+        <Button DockPanel.Dock="Left" Classes="quiet icon" Margin="-8,0,8,0" Command="{Binding BackCommand}" ToolTip.Tip="Back to projects" AutomationProperties.Name="Back to projects"><c:Icon Data="{StaticResource Icon.ChevronLeft}" Size="20" /></Button>
+        <StackPanel Spacing="2" Margin="0,0,16,0">
+          <TextBlock Classes="title cut" Text="{Binding Item.Name}" />
+          <TextBlock Classes="small muted cut" Text="{Binding Info.Path}" />
+        </StackPanel>
+      </DockPanel>
+      <Border Classes="panel" Padding="14,8" IsVisible="{Binding IsBusy}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelWorkCommand}" />
+          <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="90" MinWidth="0" Margin="0,0,14,0" />
+          <TextBlock Classes="cut" Text="{Binding BusyText}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+    </StackPanel>
+
+    <TabControl SelectedIndex="{Binding TabIndex}" Margin="14,0,0,0">
+      <TabItem Header="Overview">
+        <ScrollViewer>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="10,14,24,24">
+            <StackPanel Spacing="16">
+              <Border Classes="panel">
+                <StackPanel Spacing="12">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Measure again" Command="{Binding Item.MeasureCommand}" />
+                    <StackPanel>
+                      <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding Item.SizeText}" />
+                      <TextBlock Classes="small muted wrap" Text="{Binding ScannedText}" />
+                    </StackPanel>
+                  </DockPanel>
+                  <c:SizeBar Height="20" BarHeight="8" Margin="0,-6" Snapshot="{Binding Item.Size}" Track="{DynamicResource LineBrush}" />
+                  <ItemsControl ItemsSource="{Binding Folders}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:FolderShare">
+                        <Grid ColumnDefinitions="Auto,*,Auto,56" ColumnSpacing="10" Margin="0,4">
+                          <Border Width="8" Height="8" CornerRadius="2" VerticalAlignment="Center" Background="{Binding Category, Converter={x:Static s:Converters.CategoryBrush}}" />
+                          <TextBlock Grid.Column="1" Classes="cut" Text="{Binding Name}" />
+                          <TextBlock Grid.Column="2" Text="{Binding SizeText}" />
+                          <TextBlock Grid.Column="3" Classes="muted" TextAlignment="Right" Text="{Binding PercentText}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="16">
+              <Border Classes="panel">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="section" Text="Engine" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Switch engine" Margin="8,0,0,0" Command="{Binding SwitchEngineCommand}" />
+                    <ComboBox ItemsSource="{Binding Engines}" SelectedItem="{Binding SelectedEngine}" PlaceholderText="Not installed" HorizontalAlignment="Stretch" AutomationProperties.Name="Engine">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="core:EngineInstall"><TextBlock Classes="cut"><Run Text="{Binding Version, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Root, Mode=OneWay}" /></TextBlock></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+              <Border Classes="panel">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="section" Text="Health" />
+                  <ItemsControl ItemsSource="{Binding Findings}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="core:HealthFinding">
+                        <DockPanel Margin="0,5">
+                          <c:Icon DockPanel.Dock="Left" Margin="0,1,10,0" VerticalAlignment="Top" Data="{Binding Severity, Converter={x:Static s:Converters.SeverityIcon}}" TextElement.Foreground="{Binding Severity, Converter={x:Static s:Converters.SeverityBrush}}" />
+                          <StackPanel Spacing="2">
+                            <TextBlock Classes="wrap" Text="{Binding Title}" />
+                            <TextBlock Classes="small muted wrap" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Clean up">
+        <ScrollViewer>
+          <StackPanel Margin="10,14,24,24" Spacing="10" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Classes="muted wrap" Text="These folders are generated. Deleting them frees space, and Unreal creates them again when needed." />
+            <TextBlock Text="{Binding CleanSummary}" IsVisible="{Binding CleanSummary, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <ItemsControl ItemsSource="{Binding CleanTargets}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:CleanTargetViewModel">
+                  <Border Classes="row">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="24,0,0,0" />
+                      <CheckBox IsChecked="{Binding IsSelected}">
+                        <StackPanel Spacing="2"><TextBlock Text="{Binding Target.Folder}" /><TextBlock Classes="small muted wrap" Text="{Binding Target.Description}" /></StackPanel>
+                      </CheckBox>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="primary" Content="Delete selected" Command="{Binding CleanCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding CleanTargets.Count, FallbackValue=False}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Assets">
+        <DockPanel Margin="10,14,24,12">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Left" Content="Analyze Content folder" Command="{Binding AnalyzeAssetsCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,14,0" />
+            <TextBlock Classes="wrap" VerticalAlignment="Center" Text="{Binding AssetSummary, TargetNullValue='Finds the largest files and identical copies. Large projects can take a few minutes; you can cancel any time.'}" />
+          </DockPanel>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16" IsVisible="{Binding AssetSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Classes="section" Text="Largest files" Margin="0,0,0,6" />
+              <ListBox ItemsSource="{Binding LargeAssets}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="vm:LargeAsset">
+                    <DockPanel><TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="{Binding SizeText}" /><TextBlock Classes="small cut" Text="{Binding Path}" ToolTip.Tip="{Binding Path}" /></DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="16">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="section" Text="By type" />
+                <ItemsControl ItemsSource="{Binding AssetTypes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:AssetTypeRow"><DockPanel Margin="0,3"><TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding Text}" /><TextBlock Text="{Binding Extension}" /></DockPanel></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <DockPanel Grid.Row="1">
+                <TextBlock DockPanel.Dock="Top" Classes="section" Text="Identical files" Margin="0,0,0,6" />
+                <ListBox ItemsSource="{Binding Duplicates}" Background="Transparent">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:DuplicateRow">
+                      <StackPanel Spacing="2" Margin="0,4"><TextBlock Text="{Binding Text}" /><TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Paths}" /></StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Grid>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Plugins">
+        <Panel Margin="10,14,24,12">
+          <TextBlock Classes="muted" Text="This project does not add or change any plugins." IsVisible="{Binding !Plugins.Count}" />
+          <ListBox ItemsSource="{Binding Plugins}" Background="Transparent" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:PluginViewModel">
+                <DockPanel Margin="0,5">
+                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsEnabled}" OnContent="On" OffContent="Off" Margin="16,0,0,0" AutomationProperties.Name="{Binding Info.Title}" />
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock FontWeight="SemiBold" Text="{Binding Info.Title}" /><TextBlock Classes="small muted" Text="{Binding Byline}" VerticalAlignment="Center" /></StackPanel>
+                    <TextBlock Classes="small muted cut" Text="{Binding Info.Description}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </TabItem>
+
+      <TabItem Header="Log">
+        <DockPanel Margin="10,14,24,12">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="Open file" Command="{Binding OpenLogCommand}" />
+            <TextBox DockPanel.Dock="Left" Width="240" Text="{Binding LogSearch}" PlaceholderText="Search the log" />
+            <CheckBox DockPanel.Dock="Left" Margin="14,0" IsChecked="{Binding OnlyProblems}" Content="Only errors and warnings" />
+            <TextBlock Classes="muted cut" Text="{Binding LogStatus}" VerticalAlignment="Center" />
+          </DockPanel>
+          <ListBox x:Name="LogList" ItemsSource="{Binding Log}" SelectionMode="Multiple" FontFamily="{StaticResource MonoFont}" FontSize="12" Background="{DynamicResource PanelBrush}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem"><Setter Property="Padding" Value="10,1" /><Setter Property="MinHeight" Value="0" /></Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="core:LogLine"><TextBlock Text="{Binding Text}" Foreground="{Binding Level, Converter={x:Static s:Converters.LogBrush}}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Git">
+        <DockPanel Margin="10,14,24,12">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
+            <Button Classes="primary" Content="Set up Git" Command="{Binding InitGitCommand}" IsVisible="{Binding CanInitGit}" />
+            <Button Content="Refresh" Command="{Binding LoadGitCommand}" IsVisible="{Binding !CanInitGit}" />
+            <TextBlock Text="{Binding GitText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Git.Commits}" Background="Transparent" IsVisible="{Binding Git, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="core:GitCommit">
+                <Grid ColumnDefinitions="80,*,160,120" ColumnSpacing="12">
+                  <TextBlock Classes="muted" FontFamily="{StaticResource MonoFont}" Text="{Binding Hash}" />
+                  <TextBlock Grid.Column="1" Classes="cut" Text="{Binding Subject}" />
+                  <TextBlock Grid.Column="2" Classes="muted cut" Text="{Binding Author}" />
+                  <TextBlock Grid.Column="3" Classes="muted cut" Text="{Binding When}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Snapshots">
+        <ScrollViewer>
+          <StackPanel Margin="10,14,24,24" Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
+            <TextBlock Classes="muted wrap" Text="A snapshot is a zip of Config, Content, Source, Plugins and the .uproject file. Restoring creates a separate copy of the project." />
+            <TextBlock Classes="small muted wrap" Text="{Binding SnapshotFolder, StringFormat='Saved in {0}'}" />
+            <Button Classes="primary" Content="Create snapshot" Command="{Binding CreateSnapshotCommand}" IsEnabled="{Binding !IsBusy}" />
+            <ItemsControl ItemsSource="{Binding SnapshotList}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="core:SnapshotInfo">
+                  <Border Classes="row">
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="24,0,0,0">
+                        <Button Content="Restore" Command="{Binding $parent[ItemsControl].((vm:ProjectDetailsViewModel)DataContext).RestoreSnapshotCommand}" CommandParameter="{Binding}" />
+                        <Button Content="Delete" Command="{Binding $parent[ItemsControl].((vm:ProjectDetailsViewModel)DataContext).DeleteSnapshotCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                      <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding CreatedAt, StringFormat={}{0:d MMM yyyy HH:mm}}" /><TextBlock Classes="small muted" Text="{Binding Bytes, Converter={x:Static s:Converters.Size}}" /></StackPanel>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,105 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:UeLaunch.App.Controls"
+        xmlns:vm="using:UeLaunch.App.ViewModels"
+        x:Class="UeLaunch.App.Views.MainWindow"
+        x:DataType="vm:Shell"
+        Title="UE Launcher" Icon="/Assets/app.ico" MinWidth="820" MinHeight="520">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding Palette.ToggleCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding RefreshCommand}" />
+  </Window.KeyBindings>
+  <LayoutTransformControl>
+    <LayoutTransformControl.LayoutTransform>
+      <ScaleTransform ScaleX="{Binding SettingsPage.UiScale, Mode=OneWay}" ScaleY="{Binding SettingsPage.UiScale, Mode=OneWay}" />
+    </LayoutTransformControl.LayoutTransform>
+    <Panel>
+      <DockPanel>
+        <Border DockPanel.Dock="Left" Width="188" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+          <DockPanel Margin="8,12">
+            <Button DockPanel.Dock="Bottom" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0"
+                    Content="{Binding Updates.InstallLabel}" Command="{Binding Updates.InstallCommand}" IsVisible="{Binding Updates.IsAvailable}" />
+            <Button DockPanel.Dock="Bottom" Classes="nav" Command="{Binding Palette.ToggleCommand}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="small muted" Text="Ctrl+K" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Search}" /><TextBlock Text="Search" /></StackPanel>
+              </DockPanel>
+            </Button>
+            <StackPanel Spacing="2">
+              <Button Classes="nav" Classes.current="{Binding OnProjects}" Command="{Binding NavigateCommand}" CommandParameter="projects">
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Box}" /><TextBlock Text="Projects" /></StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.current="{Binding OnEngines}" Command="{Binding NavigateCommand}" CommandParameter="engines">
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Cpu}" /><TextBlock Text="Engines" /></StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.current="{Binding OnVault}" Command="{Binding NavigateCommand}" CommandParameter="vault">
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Package}" /><TextBlock Text="Fab vault" /></StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.current="{Binding OnTasks}" Command="{Binding NavigateCommand}" CommandParameter="tasks">
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Activity}" /><TextBlock Text="Tasks" /></StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.current="{Binding OnSettings}" Command="{Binding NavigateCommand}" CommandParameter="settings">
+                <StackPanel Orientation="Horizontal" Spacing="10"><c:Icon Data="{StaticResource Icon.Settings}" /><TextBlock Text="Settings" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" IsVisible="{Binding ScanText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="quiet" Content="Stop" Command="{Binding CancelScansCommand}" />
+            <c:Icon Data="{StaticResource Icon.HardDrive}" Margin="0,0,10,0" />
+            <TextBlock Classes="cut" Text="{Binding ScanText}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <ContentControl Content="{Binding Page}" />
+      </DockPanel>
+
+      <Border IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24,24,24,56"
+              MaxWidth="460" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="14,8,6,8" BoxShadow="0 6 20 0 #80000000">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="quiet icon" Command="{Binding DismissToastCommand}" ToolTip.Tip="Dismiss" AutomationProperties.Name="Dismiss" VerticalAlignment="Top"><c:Icon Data="{StaticResource Icon.X}" Size="14" /></Button>
+          <c:Icon Data="{StaticResource Icon.TriangleAlert}" TextElement.Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding ToastIsError}" Margin="0,0,10,0" />
+          <TextBlock Classes="wrap" Text="{Binding Toast}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Panel IsVisible="{Binding Palette.IsOpen}">
+        <Border Background="#99000000" PointerPressed="OnPaletteBackdrop" />
+        <Border VerticalAlignment="Top" HorizontalAlignment="Center" Margin="24,90,24,24" Width="560" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
+          <StackPanel Spacing="6">
+            <TextBox x:Name="PaletteBox" Text="{Binding Palette.Query}" PlaceholderText="Launch a project or go to a page" FontSize="15" KeyDown="OnPaletteKey" />
+            <ListBox x:Name="PaletteList" ItemsSource="{Binding Palette.Items}" SelectedIndex="{Binding Palette.Selected}" Background="Transparent" MaxHeight="420" Tapped="OnPaletteTapped" Focusable="False">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:PaletteItem">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Classes="small muted cut" MaxWidth="260" Margin="16,0,0,0" Text="{Binding Hint}" />
+                    <TextBlock Classes="cut" Text="{Binding Title}" />
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="muted" Margin="8" Text="Nothing matches." IsVisible="{Binding !Palette.Items.Count}" />
+          </StackPanel>
+        </Border>
+      </Panel>
+
+      <Panel x:Name="ConfirmLayer" IsVisible="{Binding Confirming, Converter={x:Static ObjectConverters.IsNotNull}}" KeyDown="OnConfirmKey">
+        <Border Background="#99000000" />
+        <Border VerticalAlignment="Center" HorizontalAlignment="Center" Width="440" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="20"
+                KeyboardNavigation.TabNavigation="Cycle">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="title wrap" FontSize="17" Text="{Binding Confirming.Title}" />
+            <TextBlock Classes="wrap" LineHeight="20" Text="{Binding Confirming.Text}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+              <Button x:Name="ConfirmCancel" Content="Cancel" Command="{Binding AnswerConfirmCommand}" CommandParameter="no" />
+              <Button Classes="primary" Classes.danger="{Binding Confirming.IsDangerous, FallbackValue=False}" Content="{Binding Confirming.Accept}" Command="{Binding AnswerConfirmCommand}" CommandParameter="yes" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Panel>
+    </Panel>
+  </LayoutTransformControl>
+</Window>

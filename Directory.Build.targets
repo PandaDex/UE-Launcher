@@ -1,0 +1,7 @@
+<Project>
+  <!-- SDK 10.0.401 pins AOT compiler 10.0.12, which has CVE-2026-111497. Remove once the SDK ships 10.0.13 or newer. -->
+  <ItemGroup Condition="'$(NETCoreSdkVersion)' == '10.0.401'">
+    <KnownILCompilerPack Update="Microsoft.DotNet.ILCompiler" ILCompilerPackVersion="10.0.16" />
+    <KnownRuntimePack Update="Microsoft.NETCore.App" LatestRuntimeFrameworkVersion="10.0.16" />
+  </ItemGroup>
+</Project>
