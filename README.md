@@ -2,6 +2,13 @@
 
 A small desktop launcher for Unreal Engine projects and engines, written in C# with Avalonia. It covers the main features of [UnrealLauncher](https://github.com/NeelFrostrain/UnrealLauncher) with far less memory, and its window stays responsive while it measures projects of 100 GB and more.
 
+## Why
+
+I loved using [UnrealLauncher](https://github.com/NeelFrostrain/UnrealLauncher), but my work pushed it to its limit. 
+I work on a game that is released on multiple platforms: current and previous-gen consoles and Windows. 
+The project alone was over 150 GB, and it required a source build of Unreal Engine that weighs over 360 GB after cleanup. 
+The Electron-based version lagged while waiting for the disk, and its memory usage wasn't great either.
+
 ## Build
 
 You need the .NET 10 SDK. The native build also needs the "Desktop development with C++" workload of Visual Studio.
