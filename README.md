@@ -58,5 +58,5 @@ Icons: [Lucide](https://lucide.dev), ISC licence.
 
 ## Disclaimer
 
-UE Launcher is an independent project. It is not affiliated with, endorsed by or sponsored by Epic Games, Inc. Unreal, Unreal Engine, Fab and Epic Games are trademarks or registered trademarks of Epic Games, Inc. in the United States and elsewhere. All other trademarks belong to their owners.
+UE Launcher is an independent project. It is not affiliated with, endorsed by or sponsored by Epic Games, Inc. Unreal, Unreal Engine, Fab and Epic Games are trademarks or registered trademarks of Epic Games, Inc. in the United States and elsewhere. All other trademarks belong to their owners. <br/>
 The app icon is made by AI. If anyone wants to make something by hand with a similar style, contact me via issues or e-mail. 
